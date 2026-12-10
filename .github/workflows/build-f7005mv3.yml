@@ -83,9 +83,7 @@ jobs:
 
       - name: List produced images
         run: |
-          find bin/targets/zte/zx279133 -maxdepth 2 -type f \
-            \( -name '*.bin' -o -name '*.itb' \) -printf '%p	%k KiB
-' | sort
+          find bin/targets/zte/zx279133 -maxdepth 2 -type f -print
 
       - name: Upload firmware artifacts
         uses: actions/upload-artifact@v4
