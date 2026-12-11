@@ -3,7 +3,7 @@
 # 自动化编译任务：ZTE ZXHN F7005MV3 (zte_f7005mv3)
 # 内置可选插件：
 #   - luci-app-zte-iptv   ZTE 专用 IPTV（二层桥接 / fw4 组播代理 / MSD Hub）
-#   - luci-app-flowproxy  FlowProxy 流量分流管理界面
+#   - mcfast              eBPF 组播入口快速转发
 #   - fwupdate            固件更新后端服务
 #   - luci-app-fwupdate   固件更新 LuCI 页面与提示
 #   - luci-theme-aerowrt  AeroWRT 主题
@@ -14,7 +14,7 @@
 # 产物：bin/targets/zte/zx279133/ 下的 sysupgrade.bin 与 initramfs.itb，
 #       以 Actions Artifact 形式上传（保留 14 天），编译成功后自动发布到 GitHub Releases。
 
-name: Build F7005MV3 (IPTV + FlowProxy + fwupdate + AeroWRT)
+name: Build F7005MV3 (IPTV + mcfast + fwupdate + AeroWRT)
 
 on:
   workflow_dispatch:
@@ -63,14 +63,14 @@ jobs:
           CONFIG_TARGET_zte_zx279133=y
           CONFIG_TARGET_zte_zx279133_DEVICE_zte_f7005mv3=y
           CONFIG_PACKAGE_luci-app-zte-iptv=y
-          CONFIG_PACKAGE_luci-app-flowproxy=y
+          CONFIG_PACKAGE_mcfast=y
           CONFIG_PACKAGE_fwupdate=y
           CONFIG_PACKAGE_luci-app-fwupdate=y
           CONFIG_PACKAGE_luci-theme-aerowrt=y
           EOF
           make defconfig
           # 校验可选插件均已进入最终配置
-          for pkg in luci-app-zte-iptv luci-app-flowproxy fwupdate luci-app-fwupdate luci-theme-aerowrt; do
+          for pkg in luci-app-zte-iptv mcfast fwupdate luci-app-fwupdate luci-theme-aerowrt; do
             grep -q "CONFIG_PACKAGE_$pkg=y" .config || {
               echo "::error::可选插件 $pkg 未被纳入 .config，请检查包名或依赖"
               exit 1
@@ -105,7 +105,7 @@ jobs:
           body: |
             自动编译固件（手动触发 / 每周定时）
             - Commit: ${{ github.sha }}
-            - 内置插件：luci-app-zte-iptv、luci-app-flowproxy、fwupdate、luci-app-fwupdate、luci-theme-aerowrt
+            - 内置插件：luci-app-zte-iptv、mcfast、fwupdate、luci-app-fwupdate、luci-theme-aerowrt
           files: |
             bin/targets/zte/zx279133/*.bin
             bin/targets/zte/zx279133/*.itb
